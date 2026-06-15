@@ -1,0 +1,10 @@
+title       = "photon"
+baseURL     = "https://photon-cli.tamnd.com/"
+description = "A command line for photon."
+contentDir  = "content"
+outputDir   = "public"
+theme       = "tago-doks"
+syntaxHighlight = "true"
+
+[params]
+github = "https://github.com/tamnd/photon-cli"
