@@ -1,9 +1,9 @@
 # photon
 
-A command line for photon.
+Geocode places from the command line with [Photon by Komoot](https://photon.komoot.io).
 
-`photon` is a single pure-Go binary. It reads public photon data
-over plain HTTPS, shapes it into clean records, and prints output that pipes
+`photon` is a single pure-Go binary. It searches 700M+ OpenStreetMap places,
+buildings, roads, and POIs over plain HTTPS and prints clean records that pipe
 into the rest of your tools. No API key, nothing to run alongside it.
 
 The same package is also a [resource-URI driver](#use-it-as-a-resource-uri-driver),
@@ -26,22 +26,18 @@ docker run --rm ghcr.io/tamnd/photon:latest --help
 ## Usage
 
 ```bash
-photon page <path>                      # fetch one page as a record
-photon page <path> -o json              # as JSON, ready for jq
-photon page <path> --template '{{.Body}}'  # just the readable body text
-photon links <path>                     # the pages it links to, one per line
-photon --help                           # the whole command tree
+photon search "Paris"                       # forward geocoding
+photon search "Eiffel Tower" -n 3           # limit results
+photon search "coffee Berlin" --lang de     # language hint
+photon reverse 48.8566 2.3522               # reverse geocoding
+photon nearby "museum" --lat 48.85 --lon 2.35  # search near a point
+photon --help                               # the whole command tree
 ```
 
 Every command shares one output contract: `-o table|json|jsonl|csv|tsv|url|raw`,
 `--fields` to pick columns, `--template` for a custom line, and `-n` to limit.
 The default adapts to where output goes (a table on a terminal, JSONL in a
 pipe), so the same command reads well by hand and parses cleanly downstream.
-
-This is a fresh scaffold. It ships one example resource type, `page`, wired end
-to end. Model the real photon records in `photon/` and declare their
-operations in `photon/domain.go`; each one becomes a command, an HTTP
-route, and an MCP tool at once.
 
 ## Serve it
 
@@ -66,10 +62,8 @@ Then [ant](https://github.com/tamnd/ant) (or any program that links the package)
 dereferences `photon://` URIs without knowing anything about photon:
 
 ```bash
-ant get photon://page/<path>   # fetch the record
-ant cat photon://page/<path>   # just the body text
-ant ls  photon://page/<path>   # the pages it links to, each addressable
-ant url photon://page/<path>   # the live https URL
+ant ls photon://search/Paris       # forward search results
+ant ls photon://nearby/coffee      # nearby places
 ```
 
 ## Development
